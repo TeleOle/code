@@ -531,7 +531,7 @@ log = logging.getLogger(__name__)
 REGEX_HASHTAG = re.compile(r'#\w+')
 REGEX_MENTION = re.compile(r'@\w+')
 REGEX_URL_HTTPS = re.compile(r'https?://\S+')
-REGEX_URL_HTTP = re.compile(r'http?://\S+')
+REGEX_URL_HTTP = re.compile(r'http://\S+')
 REGEX_URL_WWW = re.compile(r'www\.\S+')
 REGEX_URL_TG_ME = re.compile(r't\.me/\S+')
 REGEX_URL_TG_SCHEME = re.compile(r'tg://\S+')
@@ -6263,3 +6263,4 @@ if __name__ == '__main__':
     except ImportError:
         pass  # keep_alive module not available, continue without it
     sys.exit(main())
+
