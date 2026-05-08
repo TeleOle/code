@@ -1,83 +1,40 @@
-# ============================================
-# Telegram Auto-Forward Bot - Git Ignore
-# ============================================
-
-# Environment Variables (IMPORTANT: Never commit!)
+```
+# Dependencies
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
 .env
 .env.local
-.env.production
+*.env.*
 
-# Telegram Session Files (User credentials)
-*.session
-*.session-journal
-user_sessions/
-sessions/
+# Build artifacts
+dist/
+build/
+*.egg-info/
 
-# Database Files
-*.db
-*.db-journal
-*.db-shm
-*.db-wal
-*.sqlite
-*.sqlite3
+# Logs
+*.log
 
-# Python Cache
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-
-# Virtual Environments
-venv/
-env/
-ENV/
-.venv
-
-# IDE / Editor
+# Editor/IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
-.DS_Store
-
-# Logs
-*.log
-logs/
-*.out
-
-# Temporary Files
-temp/
-tmp/
 *.tmp
-.cache/
 
-# Build Files
-build/
-dist/
-*.egg-info/
-.eggs/
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+.coverage
+coverage/
+htmlcov/
 
 # Testing
 .pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Watermark logos (user uploaded)
-watermark_logos/
-*.watermark
-
-# OS Files
-Thumbs.db
-.DS_Store
-desktop.ini
-
-# Backup Files
-*.bak
-*.backup
-*.old
-
-# Keep directory structure
-!.gitkeep
+.mypy_cache/
+```

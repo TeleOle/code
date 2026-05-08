@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Telegram Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--tg-theme-text-color, #000000);
+            margin-bottom: 8px;
+        }
+
+        .user-info {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .user-info p {
+            margin: 4px 0;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--tg-theme-button-color, #3390ec);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #999999);
+        }
+
+        .button {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: opacity 0.2s;
+        }
+
+        .button:active {
+            opacity: 0.8;
+        }
+
+        .button-primary {
+            background-color: var(--tg-theme-button-color, #3390ec);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+
+        .button-secondary {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            color: var(--tg-theme-text-color, #000000);
+        }
+
+        .button-danger {
+            background-color: #ff3b30;
+            color: #ffffff;
+        }
+
+        .message-box {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-top-color: var(--tg-theme-button-color, #3390ec);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Mini App</h1>
+            <p style="color: var(--tg-theme-hint-color, #999);">Welcome to your Telegram Mini App</p>
+        </div>
+
+        <div class="user-info" id="userInfo">
+            <p><strong>Name:</strong> <span id="userName">Loading...</span></p>
+            <p><strong>Username:</strong> <span id="userUsername">-</span></p>
+            <p><strong>ID:</strong> <span id="userId">-</span></p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="scoreValue">0</div>
+                <div class="stat-label">Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="levelValue">1</div>
+                <div class="stat-label">Level</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="coinsValue">0</div>
+                <div class="stat-label">Coins</div>
+            </div>
+        </div>
+
+        <button class="button button-primary" onclick="handleClick()">
+            🎯 Click Me!
+        </button>
+
+        <button class="button button-secondary" onclick="saveData()">
+            💾 Save Data
+        </button>
+
+        <button class="button button-secondary" onclick="expandApp()">
+            📱 Expand App
+        </button>
+
+        <button class="button button-danger" onclick="confirmAction()">
+            ⚠️ Confirm Action
+        </button>
+
+        <div class="message-box" id="messageBox">
+            <p>Ready to go!</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        
+        // Tell Telegram the app is ready
+        tg.ready();
+        
+        // Expand to full height
+        tg.expand();
+
+        // Get user data from Telegram
+        const user = tg.initDataUnsafe?.user || {};
+        
+        // Display user information
+        function displayUserInfo() {
+            if (user) {
+                document.getElementById('userName').textContent = 
+                    `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unknown';
+                document.getElementById('userUsername').textContent = 
+                    user.username || 'Not set';
+                document.getElementById('userId').textContent = user.id || 'Unknown';
+            }
+        }
+
+        // Load user data from backend
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/user-data', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Telegram-Init-Data': tg.initData
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('scoreValue').textContent = result.data.score || 0;
+                    document.getElementById('levelValue').textContent = result.data.level || 1;
+                    document.getElementById('coinsValue').textContent = result.data.coins || 0;
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showMessage('Failed to load data');
+            }
+        }
+
+        // Handle button click
+        async function handleClick() {
+            try {
+                showMessage('<span class="loading"></span>');
+                
+                const response = await fetch('/api/action', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'click_button',
+                        user: JSON.stringify(user),
+                        initData: tg.initData
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('✅ ' + result.message);
+                    
+                    // Update stats
+                    let currentScore = parseInt(document.getElementById('scoreValue').textContent);
+                    document.getElementById('scoreValue').textContent = currentScore + 10;
+                    
+                    // Haptic feedback
+                    tg.HapticFeedback.impactOccurred('light');
+                } else {
+                    showMessage('❌ Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Failed to process action');
+            }
+        }
+
+        // Save data
+        async function saveData() {
+            try {
+                showMessage('<span class="loading"></span> Saving...');
+                
+                const response = await fetch('/api/action', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'save_data',
+                        user: JSON.stringify(user),
+                        initData: tg.initData,
+                        payload: {
+                            score: document.getElementById('scoreValue').textContent,
+                            level: document.getElementById('levelValue').textContent,
+                            coins: document.getElementById('coinsValue').textContent,
+                            timestamp: new Date().toISOString()
+                        }
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('✅ Data saved successfully!');
+                    tg.HapticFeedback.notificationOccurred('success');
+                } else {
+                    showMessage('❌ Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Failed to save data');
+            }
+        }
+
+        // Expand app
+        function expandApp() {
+            tg.expand();
+            showMessage('📱 App expanded to full height');
+        }
+
+        // Confirm action with dialog
+        function confirmAction() {
+            tg.showConfirm('Are you sure you want to proceed?', (confirmed) => {
+                if (confirmed) {
+                    showMessage('✅ Action confirmed!');
+                    tg.HapticFeedback.notificationOccurred('success');
+                } else {
+                    showMessage('⛔ Action cancelled');
+                }
+            });
+        }
+
+        // Show message in message box
+        function showMessage(html) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.innerHTML = `<p>${html}</p>`;
+            
+            // Auto-clear after 5 seconds
+            setTimeout(() => {
+                if (!messageBox.querySelector('.loading')) {
+                    messageBox.innerHTML = '<p>Ready to go!</p>';
+                }
+            }, 5000);
+        }
+
+        // Set header color
+        tg.setHeaderColor(getComputedStyle(document.body).getPropertyValue('--tg-theme-bg-color') || '#ffffff');
+
+        // Initialize app
+        displayUserInfo();
+        loadUserData();
+
+        // Enable main button (optional)
+        // tg.MainButton.setText('CONTINUE');
+        // tg.MainButton.onClick(() => {
+        //     // Handle main button click
+        // });
+        // tg.MainButton.show();
+    </script>
+</body>
+</html>
